@@ -11,21 +11,33 @@ case ${1:-} in
     list)
         printf 'fixture::alpha\0fixture::beta\0fixture::fail\0fixture::omega\0' > "${USAIN_TEST_IDENTITIES:?}"
         ;;
-    shard)
+    shard|shard-fail)
         case ${USAIN_SHARD_INDEX:?}/${USAIN_SHARD_COUNT:?} in
             0/2) write_identity fixture::alpha; write_identity fixture::beta ;;
-            1/2) write_identity fixture::fail; write_identity fixture::omega; exit 42 ;;
+            1/2)
+                write_identity fixture::fail
+                write_identity fixture::omega
+                if [[ $1 == shard-fail ]]; then
+                    exit 42
+                fi
+                ;;
             *) exit 64 ;;
         esac
         ;;
     cache-save)
-        printf '%s\n' 'USAIN-INERT-CACHE-MARKER-PHASE05' > "${USAIN_CACHE:?}/phase05-marker"
+        marker=${USAIN_CACHE:-/usain-cache}/phase05-marker
+        printf '%s\n' 'USAIN-INERT-CACHE-MARKER-PHASE05-REPAIR-50' > "$marker"
+        printf 'phase05-cache-marker saved %s\n' "$(sha256sum < "$marker" | cut -d' ' -f1)"
         ;;
     cache-require)
-        grep -Fx 'USAIN-INERT-CACHE-MARKER-PHASE05' "${USAIN_CACHE:?}/phase05-marker"
+        marker=${USAIN_CACHE:-/usain-cache}/phase05-marker
+        grep -Fxq 'USAIN-INERT-CACHE-MARKER-PHASE05-REPAIR-50' "$marker"
+        printf 'phase05-cache-marker restored %s\n' "$(sha256sum < "$marker" | cut -d' ' -f1)"
         ;;
     cache-refuse)
-        [[ ! -e ${USAIN_CACHE:?}/phase05-marker ]]
+        marker=${USAIN_CACHE:-/usain-cache}/phase05-marker
+        [[ ! -e $marker && ! -L $marker ]]
+        printf 'phase05-cache-marker absent\n'
         ;;
     *) exit 64 ;;
 esac

@@ -1,0 +1,10 @@
+[actions]
+enabled = true
+
+[suites.full]
+cmd = "bash fixture-run.sh shard"
+shard_cmd = "bash fixture-run.sh shard"
+list_cmd = "bash fixture-run.sh list"
+identity_format = "nul-v1"
+shards = 2
+container = "ubuntu:24.04"
